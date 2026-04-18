@@ -1,0 +1,25 @@
+name: Smoke Tests
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *" # every 6 hours
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: "20"
+      - run: npm install
+      - run: npm run smoke:prod
+        env:
+          TEST_API_URL: ${{ secrets.PROD_API_URL }}
+          TEST_JWT: ${{ secrets.TEST_USER_JWT }}
+      - name: Notify on failure
+        if: failure()
+        run: |
+          curl -X POST ${{ secrets.SLACK_WEBHOOK }} \
+            -H 'Content-type: application/json' \
+            -d '{"text":"⚠️ TCG Funded smoke tests failed! Check the API."}'

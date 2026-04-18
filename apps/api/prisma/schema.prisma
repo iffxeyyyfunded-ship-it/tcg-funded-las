@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id @default(uuid())
+  supabaseId  String    @unique
+  email       String    @unique
+  role        String    @default("user")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  profile     Profile?
+  accounts    TradingAccount[]
+  notifications Notification[]
+  payments    Payment[]
+  payouts     Payout[]
+  adminNotes  AdminNote[] @relation("AdminNotes")  // notes created by this user (as admin)
+  notedUsers  AdminNote[] @relation("NotedUser")   // notes about this user
+  kycDocuments KycDocument[]
+}
+
+model Profile {
+  id             String    @id @default(uuid())
+  userId         String    @unique
+  supabaseId     String    @unique
+  email          String
+  fullName       String?
+  phone          String?
+  country        String?
+  kycStatus      String    @default("PENDING")
+  referralCode   String    @unique @default(cuid())
+  referralBalance Float    @default(0)
+  showOnLeaderboard Boolean @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id])
+  accounts       TradingAccount[]
+  notifications  Notification[]
+  referrals      Referral[] @relation("referrer")
+  referredBy     Referral?  @relation("referred")
+}
+
+model TradingAccount {
+  id                    String    @id @default(uuid())
+  userId                String
+  profileId             String?
+  accountType           String    @default("ONE_STEP") // ONE_STEP, TWO_STEP
+  phase                 Int       @default(1)
+  status                String    @default("PENDING") // PENDING, CHALLENGE_PHASE1, CHALLENGE_PHASE2, FUNDED, FAILED, EXPIRED
+  
+  balance               Float     @default(0)
+  initialBalance        Float     @default(0)
+  currentEquity         Float     @default(0)
+  currentProfit         Float     @default(0)
+  
+  dailyDrawdownLimit    Float     @default(5)
+  totalDrawdownLimit    Float     @default(10)
+  profitTarget          Float     @default(10)
+  minTradingDays        Int       @default(5)
+  
+  currentDailyDD        Float     @default(0)
+  currentTotalDD        Float     @default(0)
+  
+  scalingMultiplier     Int       @default(1)
+  profitSplit           Float     @default(80)
+  
+  challengeStartDate    DateTime?
+  challengeEndDate      DateTime?
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user                  User      @relation(fields: [userId], references: [id])
+  profile               Profile?  @relation(fields: [profileId], references: [id])
+  trades                Trade[]
+  dailySnapshots        DailySnapshot[]
+  ruleViolations        RuleViolation[]
+  scalingEvaluations    ScalingEvaluation[]
+  auditLogs             AuditLog[]
+  payouts               Payout[]
+}
+
+model Trade {
+  id          String    @id @default(uuid())
+  accountId   String
+  symbol      String
+  direction   String    // buy, sell
+  lots        Float
+  openPrice   Float
+  closePrice  Float?
+  sl          Float?
+  tp          Float?
+  status      String    @default("PENDING") // PENDING, OPEN, CLOSED
+  pnl         Float?
+  openTime    DateTime
+  closeTime   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  account     TradingAccount @relation(fields: [accountId], references: [id])
+}
+
+model DailySnapshot {
+  id                    String    @id @default(uuid())
+  accountId             String
+  openingBalance        Float
+  closingBalance        Float?
+  currentDailyDD        Float     @default(0)
+  tradingDaysCompleted  Int       @default(0)
+  date                  String    // YYYY-MM-DD
+  
+  account               TradingAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([accountId, date])
+}
+
+model RuleViolation {
+  id            String    @id @default(uuid())
+  accountId     String
+  violationType String    // DAILY_DRAWDOWN, TOTAL_DRAWDOWN
+  ddPercentage  Float
+  createdAt     DateTime  @default(now())
+
+  account       TradingAccount @relation(fields: [accountId], references: [id])
+}
+
+model ScalingEvaluation {
+  id                String    @id @default(uuid())
+  accountId         String
+  month             String    // YYYY-MM
+  monthlyProfit     Float
+  scalingMultiplier Int
+  createdAt         DateTime  @default(now())
+
+  account           TradingAccount @relation(fields: [accountId], references: [id])
+}
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  accountId   String
+  action      String
+  details     Json?
+  createdAt   DateTime  @default(now())
+
+  account     TradingAccount @relation(fields: [accountId], references: [id])
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  userId      String
+  profileId   String?
+  title       String
+  message     String
+  read        Boolean   @default(false)
+  type        String    @default("general") // general, trade, account, payment
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id])
+  profile     Profile?  @relation(fields: [profileId], references: [id])
+}
+
+model Payment {
+  id              String    @id @default(uuid())
+  userId          String
+  accountId       String?
+  amount          Float
+  currency        String    @default("USD")
+  status          String    @default("PENDING") // PENDING, COMPLETED, FAILED, REFUNDED
+  paymentMethod   String    // card, crypto, bank
+  paymentIntentId String?
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id])
+}
+
+model Payout {
+  id              String    @id @default(uuid())
+  userId          String
+  accountId       String?
+  amount          Float
+  currency        String    @default("USD")
+  status          String    @default("PENDING") // PENDING, PROCESSING, PAID, REJECTED
+  paymentMethod   String    // CRYPTO_USDT, BANK_WIRE, UPI
+  walletAddress   String?
+  transactionHash String?
+  adminNote       String?
+  processedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id])
+  account         TradingAccount? @relation(fields: [accountId], references: [id])
+}
+
+model AdminNote {
+  id          String    @id @default(uuid())
+  userId      String    // the user this note is about
+  adminId     String    // the admin who created the note
+  note        String
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation("NotedUser", fields: [userId], references: [id])
+  admin       User      @relation("AdminNotes", fields: [adminId], references: [id])
+}
+
+model PricingConfig {
+  id          String    @id @default(uuid())
+  accountType String    // ONE_STEP, TWO_STEP, INSTANT_FUNDED
+  accountSize Int       // 10000, 25000, 50000, etc.
+  priceUSD    Float
+  priceINR    Float
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([accountType, accountSize])
+}
+
+model ChallengeConfig {
+  id              String    @id @default(uuid())
+  accountType     String
+  phase           Int       @default(1)
+  profitTarget    Float
+  dailyDrawdownLimit Float
+  totalDrawdownLimit Float
+  minTradingDays  Int
+  maxDuration     Int
+  profitSplit     Float
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([accountType, phase])
+}
+
+model Coupon {
+  id            String    @id @default(uuid())
+  code          String    @unique
+  discountPercent Float
+  maxUses       Int
+  usedCount     Int       @default(0)
+  isActive      Boolean   @default(true)
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model KycDocument {
+  id          String    @id @default(uuid())
+  userId      String
+  docType     String    // PASSPORT, ID_CARD, DRIVERS_LICENSE
+  frontUrl    String
+  backUrl     String?
+  status      String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  adminNote   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+enum ReferralStatus {
+  PENDING
+  CONVERTED
+  REWARDED
+}
+
+model Referral {
+  id           String         @id @default(uuid())
+  referrerId   String
+  referredId   String         @unique
+  code         String
+  status       ReferralStatus @default(PENDING)
+  rewardAmount Float          @default(0)
+  rewardPaid   Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  convertedAt  DateTime?
+  referrer     Profile        @relation("referrer", fields: [referrerId], references: [id])
+  referred     Profile        @relation("referred", fields: [referredId], references: [id])
+}

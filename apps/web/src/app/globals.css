@@ -1,0 +1,323 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* TCG Funded Design System */
+  --bg-primary: #0a0a0a;
+  --bg-surface: #111111;
+  --bg-card: #1a1a1a;
+  --bg-elevated: #222222;
+  --border-default: #222222;
+  --border-hover: #333333;
+  --border-accent: #00c89630;
+  --primary: #00c896;
+  --primary-dark: #00a878;
+  --primary-glow: #00c89620;
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-muted: #666666;
+  --text-on-green: #000000;
+  --danger: #ff4444;
+  --warning: #f59e0b;
+  --success: #00c896;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dot grid background texture */
+.dot-grid-bg {
+  background-image:
+    radial-gradient(circle, #ffffff08 1px, transparent 1px), var(--bg-primary);
+  background-size: 24px 24px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Focus ring */
+.focus-ring:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary-glow);
+  border-color: var(--primary) !important;
+}
+
+/* Card styles */
+.card {
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-default);
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 200ms ease;
+}
+
+.card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.card-glow {
+  box-shadow: 0 0 0 1px var(--border-accent);
+}
+
+/* Button styles */
+.btn-primary {
+  background: var(--primary);
+  color: var(--text-on-green);
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 12px 24px;
+  border: none;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border-hover);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Form inputs */
+.input {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-hover);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 12px 16px;
+  transition: all 200ms ease;
+}
+
+.input::placeholder {
+  color: #555555;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+/* Section labels */
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* Badges/Pills */
+.badge {
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-hover);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.badge-active {
+  background: #00c89615;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Green checkmark circle */
+.check-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: #00c89615;
+  border-radius: 50%;
+  color: var(--primary);
+}
+
+/* Data/Stat display */
+.stat-value {
+  font-size: 48px;
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.stat-sublabel {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Tables */
+.table {
+  background: var(--bg-surface);
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.table th {
+  background: var(--bg-primary);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 0.5px solid var(--bg-card);
+}
+
+.table td {
+  padding: 16px 20px;
+  border-bottom: 0.5px solid var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.table tr:hover td {
+  background: var(--bg-card);
+}
+
+.table .green {
+  color: var(--primary);
+}
+
+/* Navigation */
+.nav {
+  background: var(--bg-primary);
+  border-bottom: 0.5px solid var(--bg-card);
+  backdrop-filter: blur(12px);
+  height: 64px;
+}
+
+/* Promo banner */
+.promo-banner {
+  background: linear-gradient(
+    90deg,
+    var(--primary) 0%,
+    var(--primary-dark) 100%
+  );
+  color: var(--text-on-green);
+  font-weight: 600;
+  padding: 12px 24px;
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+}
+
+/* Trading chart container */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Pulse animations for live prices */
+@keyframes pulse-green {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes pulse-red {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.price-up {
+  animation: pulse-green 1s ease-in-out;
+}
+
+.price-down {
+  animation: pulse-red 1s ease-in-out;
+}
+
+/* Utility classes */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono", monospace;
+  }
+}
+
+/* Glass effect (legacy support) */
+.glass {
+  background: rgba(17, 17, 17, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-default);
+}

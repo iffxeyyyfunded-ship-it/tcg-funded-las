@@ -1,0 +1,20 @@
+{
+  "name": "tcg-funded",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "cd apps/api && npm run start:dev",
+    "dev:web": "cd apps/web && npm run dev",
+    "build:api": "cd apps/api && npm run build",
+    "build:web": "cd apps/web && npm run build",
+    "dev": "npm run dev:web",
+    "smoke:local": "TEST_API_URL=http://localhost:3001/api/v1 ts-node scripts/smoke-test.ts",
+    "smoke:prod": "TEST_API_URL=https://your-api.onrender.com/api/v1 ts-node scripts/smoke-test.ts"
+  },
+  "dependencies": {
+    "motion": "^12.38.0"
+  }
+}
